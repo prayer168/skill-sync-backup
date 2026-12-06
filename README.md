@@ -1,48 +1,51 @@
 # Skill Sync Backup
 
-**Version:** 1.4.0
+**版本 / Version: 1.6.0**
 
-**Codex skill directory:** `C:\Users\NNKIEH\.codex\skills\skill-sync-backup`
+GitHub：[prayer168/skill-sync-backup](https://github.com/prayer168/skill-sync-backup)
 
-**GitHub:** [prayer168/skill-sync-backup](https://github.com/prayer168/skill-sync-backup)
+## 繁體中文
 
-Synchronize locally installed Codex skills with GitHub repositories and create dated backups in the configured Google Drive backup folder. For maintained skills, its workflow also keeps the GitHub source, the Black Bear digital teaching portal's **skill** listing, and the installed local copy aligned.
+這個 Codex 技能協助備份、比對與同步自建技能。可依任務處理 Codex、Claude Code、GitHub、黑熊老師自然科學數位教材中心的技能清單，以及 [Skill Atlas](https://ai-skill-atlas.vercel.app/) 技能網站。
 
-## Requirements
+- **Codex 與 GitHub：**使用內附 PowerShell 腳本查詢、備份、拉取或推送技能。推送前須確認來源、方向和 GitHub 儲存庫，並備份本機版本。
+- **Claude Code：**技能依 `references/cross-platform.md` 比對並備份指定套件，再處理 Claude Code 與其他目標的同步。內附腳本目前沒有 Claude 專用模式；不會宣稱一個命令即可同步全部平台。
+- **Skill Atlas：**依 `references/skill-atlas.md` 與網站當前的 `docs/AUTO_SYNC.md`，比對 GitHub 來源、更新公開及私人技能快照，並執行必要驗證與部署。所需私人資料或基線不完整時會停止，避免覆蓋既有資料。
+- **備份：**依設定產生具日期時間的備份與繁體中文報告；保留來源差異、私人可見性及各目標的處理結果。
 
-- Windows PowerShell and Git
-- GitHub CLI (`gh`) authenticated for repository discovery and GitHub operations
-- Access to the default backup root:
-  - `G:\我的雲端硬碟\000000000backup\0000000000數位教材\skill`
+### 環境需求
 
-## Usage
+Windows、PowerShell、Git、已登入的 GitHub CLI，以及可存取的備份資料夾。預設備份位置為 `G:\我的雲端硬碟\000000000backup\0000000000數位教材\skill`；腳本參數可調整目錄。
 
-Run the included script with PowerShell:
+### 使用方式
+
+在 Codex 中要求「用 skill-sync-backup 備份技能」、「比對並同步 Codex、Claude Code 與 GitHub 的指定技能」，或「更新 Skill Atlas 技能網站」。請指定技能與同步方向；有衝突或來源不明時會先釐清。
+
+下列命令僅涵蓋腳本實際支援的 Codex／GitHub 功能：
 
 ```powershell
-$script = "C:\Users\NNKIEH\.codex\skills\skill-sync-backup\scripts\Sync-CodexSkill.ps1"
-
-powershell -ExecutionPolicy Bypass -File $script -Mode BackupAll
-powershell -ExecutionPolicy Bypass -File $script -Mode BackupGitHub
-powershell -ExecutionPolicy Bypass -File $script -SkillName "skill-sync-backup" -Mode Backup
-powershell -ExecutionPolicy Bypass -File $script -SkillName "skill-sync-backup" -Repo "prayer168/skill-sync-backup" -Mode Pull
-powershell -ExecutionPolicy Bypass -File $script -SkillName "skill-sync-backup" -Repo "prayer168/skill-sync-backup" -Mode Push -Force
-powershell -ExecutionPolicy Bypass -File $script -Mode Status
+$syncScript = "$env:USERPROFILE\.codex\skills\skill-sync-backup\scripts\Sync-CodexSkill.ps1"
+pwsh -File $syncScript -Mode Status
+pwsh -File $syncScript -Mode BackupAll
+pwsh -File $syncScript -Mode BackupGitHub
+pwsh -File $syncScript -SkillName "skill-sync-backup" -Mode Backup
+pwsh -File $syncScript -SkillName "skill-sync-backup" -Repo "prayer168/skill-sync-backup" -Mode Pull
+pwsh -File $syncScript -SkillName "skill-sync-backup" -Repo "prayer168/skill-sync-backup" -Mode Push -Force
 ```
 
-These commands respectively back up installed and GitHub skills, back up GitHub-hosted skills only, create a single-skill safety backup, pull or push a skill, and inspect status. `Push` requires `-Force` as an explicit confirmation. Each run creates a new Taipei-time `YYYY-MM-DD-HHmmss` folder under the backup root. Inside it, each skill package has its own folder. Local packages use `<skill-name>/<skill-name>-local.zip`. GitHub packages use `<repo-name>/<repo-name>-github.zip` and preserve every tracked path in the default-branch commit, including nested skills. Matching names place both ZIPs in the same folder. The default GitHub discovery checks likely skill repositories; add `-ScanAllGitHubRepos` for a full account scan.
+`Push -Force` 表示確認以本機技能內容更新 GitHub，不是 Git 的 force push。同步前應檢查遠端變更；每次備份會產生報告。`~/skill-sync` 是另一個 GitHub → 本機的工具，可能暫存或替換既有目錄，使用前須檢查其設定與影響範圍。
 
-## skill-sync Integration
+## English
 
-- After a successful `-Mode Push -Force`, the script adds the skill to `~/skill-sync/skills.json` (target `~/.codex/skills/<name>`) if it is not listed yet, then commits and pushes skill-sync, so every computer running the SkillSync task pulls it. The result appears as `skillSyncRegistration` in the output JSON. Use `-SkipSkillSyncRegister` to turn this off.
-- Registration is skipped (with a reason) when SKILL.md is not at the repo root, `~/skill-sync` is missing, or it has uncommitted changes. A failure here never fails the Push.
-- Pull mode is for one-off manual use; daily sync across computers is skill-sync's job.
-- Backup roles: local `skill_backups/` folders hold short-term copies made before an overwrite; the G: drive ZIPs are the long-term archive.
+This Codex skill helps back up, compare, and synchronize user-maintained skills. Depending on the request, it handles Codex, Claude Code, GitHub, the Black Bear science teaching portal's skill listing, and the [Skill Atlas](https://ai-skill-atlas.vercel.app/) catalog.
 
-## Backup reports
+- **Codex and GitHub:** The included PowerShell script supports status, backup, pull, and push. Verify the source, direction, and repository and back up before replacement.
+- **Claude Code:** The agent follows `references/cross-platform.md` to compare and back up the selected package before synchronizing it. The included script has no Claude-specific mode; it is not a one-command sync for every platform.
+- **Skill Atlas:** Follow `references/skill-atlas.md` and the website repository's current `docs/AUTO_SYNC.md` to compare GitHub sources, update the public and private snapshots, and verify deployment. Stop when required private data or baselines are unavailable.
+- **Backups:** Dated archives and Traditional Chinese reports document what was backed up, while preserving source differences and private visibility.
 
-Every backup run—including the automatic safety backup before `Pull` or `Push`—produces a Markdown overall report in Traditional Chinese named `skill-backup-report_YYYY-MM-DD-HHmmss.md`. Each report is stored inside its timestamped snapshot folder. Each report explicitly gives its folder and filename and lists all backed-up skills, separating installed local skills from GitHub skills (`無` when a list is empty). It also includes status, backup path, counts, last completed step, and errors. A partial or failed operation must not be described as complete. The final response must likewise give the report folder, filename, and skill list in Chinese.
+### Requirements and usage
 
-## Publishing a skill update
+Windows, PowerShell, Git, authenticated GitHub CLI, and access to the backup folder are required. The default backup root is `G:\我的雲端硬碟\000000000backup\0000000000數位教材\skill`; script arguments allow overriding paths. Ask Codex to use this skill and specify the package and intended synchronization direction. The PowerShell examples above cover the script's Codex and GitHub modes only.
 
-For a locally maintained skill, create its safety backup, push through this script, update the matching portal skill listing only when required, verify the live page, and confirm the installed local copy matches the published GitHub source. Keep the overall backup report and report each destination's result. Do not publish bundled vendor or private/system skills as user-authored skills.
+`Push -Force` confirms the intended local-to-GitHub update; it is not a Git force push. Check remote changes first. The separate `~/skill-sync` tool synchronizes GitHub to local machines and can stash changes or replace directories, so inspect its configuration and scope before running it.

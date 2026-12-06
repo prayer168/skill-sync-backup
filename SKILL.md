@@ -1,7 +1,7 @@
 ---
 name: skill-sync-backup
 metadata:
-  version: 1.4.0
+  version: 1.6.0
 description: >-
   Synchronize Codex skills installed on this computer with the user's GitHub skill repositories,
   search the user's GitHub account for skill repositories, and back up both installed and
@@ -9,12 +9,29 @@ description: >-
   editing, installing, pulling, publishing, or otherwise updating a locally maintained Codex skill,
   so the GitHub repo, Black Bear digital teaching portal skill listing, and installed local copy
   are synchronized together. Use for requests to sync, update, pull, push, compare, or back up
-  Codex skills, including broad requests like "備份技能".
+  Codex skills, including broad requests like "備份技能". Compare and synchronize user-maintained
+  skills across Codex, Claude Code, GitHub and the user's Skill Atlas website when requested.
 ---
 
 # Skill Sync Backup
 
 Keep the user's GitHub skill repositories, installed Codex skills, and local cloud-drive backups aligned.
+
+## Codex, Claude Code, and GitHub
+
+For requests involving Claude Code or multiple environments, read
+`references/cross-platform.md`. Identify and compare each requested source and destination,
+back up before replacement, preserve divergent work and sync only verified target packages.
+The included PowerShell script directly manages Codex and GitHub; Claude Code synchronization
+requires the additional cross-platform workflow. Report each destination and its result.
+
+## Skill Atlas website
+
+When asked to compare, synchronize, or update the Skill Atlas skill website, read
+`references/skill-atlas.md` and follow its GitHub-to-website workflow. Skill Atlas is a
+separate destination from the science-portal listing. A backup alone does not publish a site.
+If the user requests both a skill update and website synchronization, report each destination
+separately; do not claim a site was updated just because a skill repo was pushed.
 
 ## Required Three-Way Publish Workflow
 
