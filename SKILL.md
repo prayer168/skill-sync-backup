@@ -1,9 +1,9 @@
 ---
 name: skill-sync-backup
 metadata:
-  version: 1.6.0
+  version: 2.0.0
 description: >-
-  Synchronize Codex skills installed on this computer with the user's GitHub skill repositories,
+  Sync Skill Atlas categories, versions, and descriptions. Synchronize Codex skills installed on this computer with the user's GitHub skill repositories,
   search the user's GitHub account for skill repositories, and back up both installed and
   GitHub-hosted skills into the user's Google Drive backup folder. Also use whenever creating,
   editing, installing, pulling, publishing, or otherwise updating a locally maintained Codex skill,
@@ -14,6 +14,10 @@ description: >-
 ---
 
 # Skill Sync Backup
+
+## 全平台同步、分類與備份
+
+全量或跨平台要求先讀 [v2 全平台流程](references/all-platforms.md)，使用 scripts/sync_all.py 進行比對、同步與可驗證備份。Skill Atlas 更新包含技能分類、版本號與說明。單套推送及舊模式保留。
 
 Keep the user's GitHub skill repositories, installed Codex skills, and local cloud-drive backups aligned.
 

@@ -1,15 +1,17 @@
 # Skill Sync Backup
 
-**版本 / Version: 1.6.0**
+**版本 / Version: 2.0.0**
 
 GitHub：[prayer168/skill-sync-backup](https://github.com/prayer168/skill-sync-backup)
 
 ## 繁體中文
 
+[2.0 全平台同步與分類備份](references/all-platforms.md) 以 Python 3.10+ 逐份檢查 ZIP 與 Git blob，記錄同步前後差異。
+
 這個 Codex 技能協助備份、比對與同步自建技能。可依任務處理 Codex、Claude Code、GitHub、黑熊老師自然科學數位教材中心的技能清單，以及 [Skill Atlas](https://ai-skill-atlas.vercel.app/) 技能網站。
 
 - **Codex 與 GitHub：**使用內附 PowerShell 腳本查詢、備份、拉取或推送技能。推送前須確認來源、方向和 GitHub 儲存庫，並備份本機版本。
-- **Claude Code：**技能依 `references/cross-platform.md` 比對並備份指定套件，再處理 Claude Code 與其他目標的同步。內附腳本目前沒有 Claude 專用模式；不會宣稱一個命令即可同步全部平台。
+- **Claude Code：**技能依 `references/cross-platform.md` 比對並備份指定套件，再處理 Claude Code 與其他目標的同步。使用 scripts/sync_all.py 跨平台備份與同步。
 - **Skill Atlas：**依 `references/skill-atlas.md` 與網站當前的 `docs/AUTO_SYNC.md`，比對 GitHub 來源、更新公開及私人技能快照，並執行必要驗證與部署。所需私人資料或基線不完整時會停止，避免覆蓋既有資料。
 - **備份：**依設定產生具日期時間的備份與繁體中文報告；保留來源差異、私人可見性及各目標的處理結果。
 
@@ -40,7 +42,7 @@ pwsh -File $syncScript -SkillName "skill-sync-backup" -Repo "prayer168/skill-syn
 This Codex skill helps back up, compare, and synchronize user-maintained skills. Depending on the request, it handles Codex, Claude Code, GitHub, the Black Bear science teaching portal's skill listing, and the [Skill Atlas](https://ai-skill-atlas.vercel.app/) catalog.
 
 - **Codex and GitHub:** The included PowerShell script supports status, backup, pull, and push. Verify the source, direction, and repository and back up before replacement.
-- **Claude Code:** The agent follows `references/cross-platform.md` to compare and back up the selected package before synchronizing it. The included script has no Claude-specific mode; it is not a one-command sync for every platform.
+- **Claude Code:** The agent follows `references/cross-platform.md` to compare and back up the selected package before synchronizing it. Use scripts/sync_all.py for cross-platform archives and alignment.
 - **Skill Atlas:** Follow `references/skill-atlas.md` and the website repository's current `docs/AUTO_SYNC.md` to compare GitHub sources, update the public and private snapshots, and verify deployment. Stop when required private data or baselines are unavailable.
 - **Backups:** Dated archives and Traditional Chinese reports document what was backed up, while preserving source differences and private visibility.
 

@@ -43,3 +43,5 @@ The app's existing workflow may depend on a machine-specific checkout and an ext
 evidence directory. Locate the real data or request its location when unavailable. Do not treat
 an old handoff document's provisional governance HOLD as authorization to weaken or replace the
 current production sync procedure.
+
+For each catalog refresh also apply the category, count, version, and description checks in [all-platforms.md](all-platforms.md).
