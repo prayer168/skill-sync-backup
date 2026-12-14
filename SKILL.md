@@ -1,7 +1,7 @@
 ---
 name: skill-sync-backup
 metadata:
-  version: 2.0.0
+  version: 2.0.1
 description: >-
   Sync Skill Atlas categories, versions, and descriptions. Synchronize Codex skills installed on this computer with the user's GitHub skill repositories,
   search the user's GitHub account for skill repositories, and back up both installed and

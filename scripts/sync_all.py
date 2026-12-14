@@ -37,7 +37,7 @@ def repo_archive(p,z):
     z.parent.mkdir(exist_ok=True,parents=True)
     require(not z.exists(),z)
     temp=z.with_suffix('.partial')
-    git(p,'archive','--format=zip','--output='+str(temp.resolve()),'HEAD')
+    git(p,'-c','core.autocrlf=false','archive','--format=zip','--output='+str(temp.resolve()),'HEAD')
     expected={row.split('\t',1)[1]:row.split()[1] for row in git(p,'-c','core.quotePath=false','ls-files','-s').splitlines()}
     with zipfile.ZipFile(temp) as a:
         actual={}
@@ -68,6 +68,29 @@ def archive(p,z):
         require({n:sha(a.read(n)) for n in a.namelist()}==files,z)
     temp.rename(z)
     return sha(z.read_bytes())
+
+def deliver(src,dest,writer):
+    # Random-access ZIP writes can be inconsistent on streamed drives.
+    import time
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    require(not dest.exists(),dest)
+    with TemporaryDirectory() as tmp:
+        staged=Path(tmp)/dest.name
+        digest=writer(src,staged)
+        for attempt in range(3):
+            pending=dest.with_suffix('.'+str(attempt)+'.partial')
+            require(not pending.exists(),pending)
+            try:
+                shutil.copyfile(staged,pending)
+                require(sha(pending.read_bytes())==digest,'copy checksum '+str(pending))
+                pending.rename(dest)
+                break
+            except (OSError,ValueError):
+                if attempt==2:raise
+                if pending.exists():pending.unlink()
+                time.sleep(1+attempt)
+        require(sha(dest.read_bytes())==digest,'final checksum '+str(dest))
+        return digest
 
 def repositories(atlas,cache):
     records=read(atlas/'.private/v2/candidate.json')['records']
@@ -125,6 +148,29 @@ def align(src,dst,repo,apply):
         return '新增'
     old=tree(dst)
     if new==old:return '一致'
+    # Only upgrade unmanaged copies from an exact, previously verified tree.
+    if repo=='skill-sync-backup' and not (dst/'.git').exists() and (src/'.git').exists():
+        history=git(src,'log','-2','--format=%H').splitlines()
+        if len(history)>1:
+            prev=history[1]
+            baseline={}
+            for key in git(src,'-c','core.quotePath=false','ls-tree','-r','--name-only',prev).splitlines():
+                data=subprocess.check_output(['git','-C',str(src),'show',prev+':'+key])
+                baseline[key]=sha(data if b'\0' in data else data.replace(b'\r\n',b'\n'))
+            if baseline==old and old.keys()<=new.keys():
+                if apply:
+                    require(tree(dst)==old,dst)
+                    shutil.copytree(src,dst,dirs_exist_ok=True,ignore=shutil.ignore_patterns('.git','__pycache__'))
+                    require(tree(dst)==new,dst)
+                return '舊版比對後更新'
+    if repo=='presentation-slides-skill-bear':
+        # Preserve a separately updated Impeccable runtime, never mix native binaries.
+        sub='upstream/impeccable/'
+        version=Path(sub)/'scripts/VERSION'
+        if all(k.startswith(sub) for k in old.keys()|new.keys() if old.get(k)!=new.get(k)) and (dst/version).is_file() and (src/version).is_file():
+            a,b=[(d/version).read_text(encoding='utf8').strip() for d in (dst,src)]
+            if all(re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+',v) for v in (a,b)) and tuple(map(int,a.split('.')))>tuple(map(int,b.split('.'))):
+                return f'主套件一致，保留本機 Impeccable {a}（來源 {b}）'
     if repo=='trello-excel-organizer' and all(k in new for k in old):
         text=(dst/'SKILL.md').read_text(encoding='utf-8-sig')
         if ''.join(x for x in text.splitlines(True) if not x.startswith('使用者指定的預設工作路徑'))==(src/'SKILL.md').read_text(encoding='utf-8-sig') and all(old[k]==new[k] for k in old if k!='SKILL.md'):
@@ -181,7 +227,7 @@ def main():
     print(out,flush=True)
     def pack(p,name,kind):
         key=name+'/'+name+'-'+kind+'.zip'
-        archives[key]=(repo_archive if kind=='github' else archive)(p,out/key)
+        archives[key]=deliver(p,out/key,repo_archive if kind=='github' else archive)
     try:
         for k,root in roots.items():
             for p in root_packages(root):pack(p,p.name,k+'-before')

@@ -1,6 +1,6 @@
 # Skill Sync Backup
 
-**版本 / Version: 2.0.0**
+**版本 / Version: 2.0.1**
 
 GitHub：[prayer168/skill-sync-backup](https://github.com/prayer168/skill-sync-backup)
 
