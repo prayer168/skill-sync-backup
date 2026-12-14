@@ -4,7 +4,8 @@
 - 報告檔名：{{report_filename}}
 - 完成時間：{{completed_at}}
 - 備份模式：{{mode}}
-- 執行狀態：{{status}}
+- 本機執行狀態：{{status}}
+- 雲端狀態：本報告只記錄本機結果，請另查雲端驗證報告。
 - 備份資料夾：{{backup_path}}
 - 最後完成步驟：{{last_completed_step}}
 - 本地技能數量：{{local_skill_count}}

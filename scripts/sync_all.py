@@ -274,7 +274,7 @@ def main():
         raise
     finally:
         save(out/'manifest.json',dict(archives=archives,changes=changes,errors=errors,github={n:[(r['path'],r['commit']) for r in g] for n,g in groups.items()}))
-        lines=['# 技能備份整體報告',f'報告資料夾：{out}',f'報告檔名：{report.name}',f'完成時間：{now().isoformat()}', '備份模式：'+('跨平台同步備份' if a.apply else '比對備份'),f'執行狀態：{status}',f'最後完成步驟：{step}',f'已核對 {len(archives)} 份 ZIP。SHA-256 與各來源路徑見 manifest.json。','僅供私人還原。不要公開此資料夾。']
+        lines=['# 技能備份整體報告',f'報告資料夾：{out}',f'報告檔名：{report.name}',f'完成時間：{now().isoformat()}', '備份模式：'+('跨平台同步備份' if a.apply else '比對備份'),f'本機執行狀態：{status}','雲端狀態另見 Google Drive 雲端校驗結果。',f'最後完成步驟：{step}',f'已核對 {len(archives)} 份 ZIP。SHA-256 與各來源路徑見 manifest.json。','僅供私人還原。不要公開此資料夾。']
         for k,title in [('local','本地 Codex'),('claude','Claude Code'),('agents','共用技能'),('github','GitHub'),('atlas','Skill Atlas'),('before','同步前')]:
             items=[s for s in archives if s.endswith('-'+k+'.zip')]
             lines+=['## '+title+'（'+str(len(items))+'）']
@@ -285,5 +285,6 @@ def main():
         lines+=['## 同步紀錄']+['- '+' / '.join(c) for c in changes]+['## 問題']+(errors or ['無'])
         report.write_text('\n\n'.join(lines),encoding='utf8')
         print(status,step,len(archives),errors[:10])
+    print('下一步請依 references/drive-verification.md 驗證 Google Drive 雲端副本。')
     if errors:sys.exit(2)
 if __name__=='__main__':main()

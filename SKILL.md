@@ -1,8 +1,9 @@
 ---
 name: skill-sync-backup
 metadata:
-  version: 2.0.1
+  version: 2.1.0
 description: >-
+  Verify Google Drive cloud backups by file path, size and SHA-256 after sync. 確認雲端同步完成、驗證備份完整性。
   Sync Skill Atlas categories, versions, and descriptions. Synchronize Codex skills installed on this computer with the user's GitHub skill repositories,
   search the user's GitHub account for skill repositories, and back up both installed and
   GitHub-hosted skills into the user's Google Drive backup folder. Also use whenever creating,
@@ -14,6 +15,10 @@ description: >-
 ---
 
 # Skill Sync Backup
+
+## Google Drive 雲端驗證
+
+所有 Drive 備份完成後和收到雲端查驗要求時，必讀 [雲端驗證](references/drive-verification.md)，用 scripts/drive_inventory.js 從授權的 Drive 連線抓取最新清冊，再以 scripts/verify_drive.py 核對。分開報告本機與雲端。若只查既有備份，無須推送或重新部署。
 
 ## 全平台同步、分類與備份
 

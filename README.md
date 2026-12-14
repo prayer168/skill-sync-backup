@@ -1,10 +1,12 @@
 # Skill Sync Backup
 
-**版本 / Version: 2.0.1**
+**版本 / Version: 2.1.0**
 
 GitHub：[prayer168/skill-sync-backup](https://github.com/prayer168/skill-sync-backup)
 
 ## 繁體中文
+
+[2.1 雲端驗證](references/drive-verification.md) 支援核對 Google Drive 伺服器檔案的父層、相對路徑、大小與 SHA-256。需有授權的 Drive 連線。驗證報告另存於備份之外。
 
 [2.0 全平台同步與分類備份](references/all-platforms.md) 以 Python 3.10+ 逐份檢查 ZIP 與 Git blob，記錄同步前後差異。
 
