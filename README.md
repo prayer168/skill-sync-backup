@@ -1,10 +1,12 @@
 # Skill Sync Backup
 
-**版本 / Version: 2.1.0**
+**版本 / Version: 2.2.0**
 
 GitHub：[prayer168/skill-sync-backup](https://github.com/prayer168/skill-sync-backup)
 
 ## 繁體中文
+
+**2.2.0（2026-12-14）完整更新與備份閉環**：每次建立或更新自建技能時，標準流程涵蓋六處目標一次收尾——① 推送並核對 GitHub 技能 repo → ② 同步本機三處副本（`.codex`／`.claude`／`.agents`）→ ③ 更新黑熊數位教材入口（`prayer168/science-portal`）並驗證線上頁與回寫本機副本 → ④ 依 `docs/AUTO_SYNC.md` 同步並驗證 Skill Atlas 網站 → ⑤ 執行全量 `BackupAll` 備份至 Google Drive 並產出繁中報告 → ⑥ 分項回報各目標結果。
 
 [2.1 雲端驗證](references/drive-verification.md) 支援核對 Google Drive 伺服器檔案的父層、相對路徑、大小與 SHA-256。需有授權的 Drive 連線。驗證報告另存於備份之外。
 

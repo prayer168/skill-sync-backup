@@ -1,7 +1,7 @@
 ---
 name: skill-sync-backup
 metadata:
-  version: 2.1.0
+  version: 2.2.0
 description: >-
   Verify Google Drive cloud backups by file path, size and SHA-256 after sync. 確認雲端同步完成、驗證備份完整性。
   Sync Skill Atlas categories, versions, and descriptions. Synchronize Codex skills installed on this computer with the user's GitHub skill repositories,
@@ -42,44 +42,17 @@ separate destination from the science-portal listing. A backup alone does not pu
 If the user requests both a skill update and website synchronization, report each destination
 separately; do not claim a site was updated just because a skill repo was pushed.
 
-## Required Three-Way Publish Workflow
+## Required Full-Cycle Skill Update & Backup Workflow (2.2.0)
 
-Whenever a locally maintained Codex skill is created, updated, pulled, or pushed, complete this
-workflow as part of the same task. Treat the skill's own GitHub repository as the source of truth
-after the skill change is ready. The three destinations are the GitHub skill repo, the `skill`
-category on the Black Bear digital teaching portal, and the installed local skill folder.
+Whenever a locally maintained skill is created, updated, pulled, or pushed, complete this full-cycle workflow as part of the same task (expanded from the previous Three-Way Publish Workflow on 2026-12-14 per user instruction). Treat the skill's own GitHub repository as the source of truth after the skill change is ready. The destinations are: (1) GitHub skill repo, (2) all installed local skill folders (`.codex`, `.claude`, `.agents`), (3) the `skill` category on the Black Bear digital teaching portal (`prayer168/science-portal`), (4) the Skill Atlas website (`prayer168/ai-skill-atlas`), and (5) a full `BackupAll` archive in Google Drive.
 
-1. **Identify and protect the source.** Resolve the skill directory and its GitHub repo from the
-   skill's configured repo URL, its Git remote, or an exact `prayer168/<skill-name>` repo. Verify
-   the repo and default branch before writing. If multiple candidates exist or the skill is not
-   locally maintained, stop and report the ambiguity. Before replacing or publishing content,
-   create the dated local safety backup using this skill's script. Keep unrelated files and user
-   changes intact.
-2. **Publish the skill repo.** For a requested local-to-GitHub update, use this skill's protected
-   `Push` workflow (`-Force` is required by the script), inspect the diff, and push only the target
-   skill. If GitHub has newer commits, fetch and integrate them without discarding either side;
-   stop on unresolved conflicts. For a GitHub-to-local update, pull the verified remote version
-   first, then continue with the portal and local-copy steps below.
-3. **Update the portal skill listing.** Use the `science-portal-update-codex` workflow and edit
-   `prayer168/science-portal` from a fresh clone. In `STATIC_SKILL_REPORTS`, update the existing
-   entry for this skill's repo URL or add one if absent. Do not create duplicates. Use a readable
-   Traditional Chinese title and stable emoji. If the entry name changes, update
-   `MATERIAL_ICON_MAP` as needed. Do not modify Firestore directly. Preserve concurrent portal
-   commits by fetching and integrating before push.
-4. **Deploy and verify the portal.** Preview the changed `skill` category locally. Commit and push
-   only the intended portal file, then verify the live GitHub Pages page with a cache-busting URL;
-   confirm the title and repo link appear exactly once. A successful `git push` alone does not
-   count as deployment verification.
-5. **Refresh the installed local skill.** Once the GitHub skill repo is confirmed current, sync its
-   contents back to `C:\Users\NNKIEH\.codex\skills\<skill-name>` while preserving required local
-   configuration and checking for local-only changes. For this skill itself, compare the pushed
-   repo with the local folder and refresh the local copy only after confirming the contents match.
-6. **Sync the local portal copy.** After the live page is verified, back up the previous local
-   `science-portal\index.html` once for today's date, then copy the deployed repo version to the
-   local Google Drive portal folder. Never copy the stale local portal file over GitHub.
-7. **Report completion per destination.** Give the skill repo URL and commit, portal commit and
-   live verification, local skill path, local portal path and dated backup path. Mark any failed
-   destination incomplete and state the last successful step.
+1. **Identify and protect the source.** Resolve the skill directory and its GitHub repo from the skill's configured repo URL, its Git remote, or an exact `prayer168/<skill-name>` repo. Verify the repo and default branch before writing. If multiple candidates exist or the skill is not locally maintained, stop and report the ambiguity. Before replacing or publishing content, create a dated local safety backup using this skill's script. Keep unrelated files and user changes intact.
+2. **Publish and verify the skill repo.** Sync the skill's version metadata (`VERSION`, `SKILL.md`, `README.md`, `CHANGELOG.md` where present), inspect the diff, and push only the target skill to its default branch (use `-Mode Push -Force` when publishing via `Sync-CodexSkill.ps1`). If GitHub has newer commits, fetch and integrate them without discarding either side; stop on unresolved conflicts. After pushing, read back the remote default branch's version files to verify consistency.
+3. **Refresh all installed local skill copies.** Once the GitHub skill repo is confirmed current, align all installed local copies (`~/.codex/skills/<skill-name>`, `~/.claude/skills/<skill-name>`, `~/.agents/skills/<skill-name>` where present) to the verified remote commit while preserving required local configuration and checking for local-only changes.
+4. **Update and verify the Black Bear science-portal skill listing.** Use the `science-portal-update-codex` workflow and edit `prayer168/science-portal` from a fresh clone. In `STATIC_SKILL_REPORTS`, update the existing entry for this skill's repo URL (including version/description where shown) or add one if absent without creating duplicates. Update `MATERIAL_ICON_MAP` if the entry name changes. Do not modify Firestore directly. Commit and push only the intended portal file, verify the live GitHub Pages page with a cache-busting URL, back up the previous local `science-portal\index.html` once for today's date, and copy the deployed repo version to the local Google Drive portal folder (`G:\我的雲端硬碟\000000000backup\0000000000數位教材\science-portal`).
+5. **Update and verify the Skill Atlas website.** Follow `references/skill-atlas.md` and the current `docs/AUTO_SYNC.md` in `prayer168/ai-skill-atlas`: refresh catalogs from GitHub default branches, regenerate categories, verify counts/versions/descriptions, run build & audit checks, deploy, verify production alias & private API denial, and confirm. If a required private baseline or local checkout is unavailable, stop before modifying the live Skill Atlas site and report the exact missing dependency rather than fabricating or overwriting private data.
+6. **Run full `BackupAll` to Google Drive.** After the skill repo(s) and local copies are updated, execute `Sync-CodexSkill.ps1 -Mode BackupAll` (or `scripts/sync_all.py` when running v2 cross-platform archive with a verified Skill Atlas checkout) to create a new timestamped snapshot containing all installed local skills and GitHub skill repos plus its Traditional Chinese backup report. Follow `references/drive-verification.md` to report local write completion separately from Google Drive cloud verification.
+7. **Report completion per destination.** Separately report: GitHub skill repo URL & commit, all synced local skill paths, science-portal commit + live verification + local portal path/backup, Skill Atlas deployment & live verification (or exact blocker), and the `BackupAll` report folder, filename, status, counts, and complete backed-up skill lists (local vs GitHub). Mark any failed or blocked destination incomplete and state the last successful step.
 
 This workflow applies to locally maintained skills under the user's Codex skills directory. Do
 not publish bundled vendor/plugin skills or private/system skills as if they were user-authored.
