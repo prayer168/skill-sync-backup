@@ -359,8 +359,10 @@ function New-GitHubSkillsBackup {
   param([Parameter(Mandatory = $true)][string]$SnapshotPath)
 
   $script:GitHubBackupProgress = @()
+  $script:GitHubBackupWarnings = @()
   $skillRepos = Get-GitHubSkillRepositories
   $copied = @()
+  $warnings = @()
 
   foreach ($repo in $skillRepos) {
     $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("skill-sync-github-" + $repo.name + "-" + [System.Guid]::NewGuid().ToString("N"))
@@ -379,7 +381,10 @@ function New-GitHubSkillsBackup {
       $entries = & git -C $clonePath ls-tree -r HEAD
       if ($LASTEXITCODE -ne 0) { throw "Could not read the tracked entries for $($repo.name)." }
       if (@($entries -match '^160000 ').Count -gt 0) {
-        throw "$($repo.name) contains Git submodules, which require a separate backup."
+        $msg = "$($repo.name) contains Git submodules, skipped GitHub archive (requires separate backup)."
+        $warnings += $msg
+        $script:GitHubBackupWarnings += $msg
+        continue
       }
 
       # Override export attributes so the ZIP contains every tracked file with its original contents.
@@ -424,6 +429,7 @@ function New-GitHubSkillsBackup {
     repositoryCount = @($copied.repo | Sort-Object -Unique).Count
     skillCount = $copied.Count
     skills = $copied
+    warnings = $warnings
   }
 }
 
@@ -442,24 +448,40 @@ function New-AllSkillsBackup {
 
   $github = $null
   $errors = @()
+  $githubAborted = $false
   if (-not $SkipGitHub) {
     try {
       $github = New-GitHubSkillsBackup -SnapshotPath $fullDest
+      if ($github -and $github.warnings -and $github.warnings.Count -gt 0) {
+        $errors += $github.warnings
+      }
     } catch {
+      $githubAborted = $true
+      if ($script:GitHubBackupWarnings -and $script:GitHubBackupWarnings.Count -gt 0) {
+        $errors += $script:GitHubBackupWarnings
+      }
       $errors += $_.Exception.Message
     }
   }
 
   $githubSkills = if ($github) { @($github.skills) } else { @() }
-  if ($errors.Count -gt 0) {
+  if ($githubAborted) {
     $githubSkills = @($script:GitHubBackupProgress)
   }
-  $githubCount = if ($github) { $github.skillCount } else { 0 }
-  if ($errors.Count -gt 0) { $githubCount = $githubSkills.Count }
+  $githubCount = $githubSkills.Count
   $status = if ($errors.Count -gt 0) { "Partial" } else { "Completed" }
+  $lastStep = if ($githubAborted) {
+    "Local skill copies completed; GitHub backup stopped"
+  } elseif ($errors.Count -gt 0) {
+    "Local skill copies completed; remaining GitHub skill copies completed with skipped submodule repos"
+  } elseif ($SkipGitHub) {
+    "Local skill copies completed; GitHub backup skipped by option"
+  } else {
+    "Local and GitHub skill copies completed"
+  }
   $reportPath = Write-BackupReport -Mode "BackupAll" -BackupPath $fullDest -ReportDirectory $fullDest `
     -LocalSkills $copied -GitHubSkills $githubSkills -Status $status -ErrorMessage ($errors -join "`n") `
-    -LastCompletedStep $(if ($errors.Count -gt 0) { "Local skill copies completed; GitHub backup stopped" } elseif ($SkipGitHub) { "Local skill copies completed; GitHub backup skipped by option" } else { "Local and GitHub skill copies completed" })
+    -LastCompletedStep $lastStep
 
   return [PSCustomObject]@{
     backupPath = $fullDest
@@ -655,8 +677,15 @@ if ($Mode -eq "BackupGitHub") {
   $fullDest = Resolve-FullPath $dest
   try {
     $result = New-GitHubSkillsBackup -SnapshotPath $fullDest
+    $ghWarnings = if ($result.warnings) { @($result.warnings) } else { @() }
+    $ghStatus = if ($ghWarnings.Count -gt 0) { "Partial" } else { "Completed" }
+    $ghStep = if ($ghWarnings.Count -gt 0) {
+      "GitHub skill repositories copied with skipped submodule repos"
+    } else {
+      "GitHub skill repositories copied into dated backup"
+    }
     $reportPath = Write-BackupReport -Mode "BackupGitHub" -BackupPath $fullDest -ReportDirectory $fullDest `
-      -GitHubSkills @($result.skills) -LastCompletedStep "GitHub skill repositories copied into dated backup"
+      -GitHubSkills @($result.skills) -Status $ghStatus -ErrorMessage ($ghWarnings -join "`n") -LastCompletedStep $ghStep
   } catch {
     $partialSkills = @($script:GitHubBackupProgress)
     $reportPath = Write-BackupReport -Mode "BackupGitHub" -BackupPath $fullDest -ReportDirectory $fullDest `
@@ -681,8 +710,10 @@ if ($Mode -eq "BackupGitHub") {
     githubBackupPath = $result.backupPath
     githubSkills = $result.skills
     reportPath = $reportPath
-    status = "Completed"
+    status = $ghStatus
+    warnings = $ghWarnings
   } | ConvertTo-Json -Depth 4
+  if ($ghWarnings.Count -gt 0) { exit 1 }
   exit 0
 }
 

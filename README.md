@@ -1,10 +1,12 @@
 # Skill Sync Backup
 
-**版本 / Version: 2.2.0**
+**版本 / Version: 2.2.1**
 
 GitHub：[prayer168/skill-sync-backup](https://github.com/prayer168/skill-sync-backup)
 
 ## 繁體中文
+
+**2.2.1（2026-12-14）Submodule 容錯續跑保護**：`Sync-CodexSkill.ps1` 在 `BackupAll`／`BackupGitHub` 遇到含 Git submodule（`160000` gitlink）的儲存庫時，改為記錄警告並跳過該 repo 的 GitHub 封存，繼續備份其餘所有 GitHub 技能儲存庫，同時維持 `Partial` 狀態與報告記錄不隱匿漏項。
 
 **2.2.0（2026-12-14）完整更新與備份閉環**：每次建立或更新自建技能時，標準流程涵蓋六處目標一次收尾——① 推送並核對 GitHub 技能 repo → ② 同步本機三處副本（`.codex`／`.claude`／`.agents`）→ ③ 更新黑熊數位教材入口（`prayer168/science-portal`）並驗證線上頁與回寫本機副本 → ④ 依 `docs/AUTO_SYNC.md` 同步並驗證 Skill Atlas 網站 → ⑤ 執行全量 `BackupAll` 備份至 Google Drive 並產出繁中報告 → ⑥ 分項回報各目標結果。
 
